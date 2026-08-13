@@ -50,7 +50,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     ports: showPorts
   } = foundation.cardDetails
   const shouldRefreshHostedReview =
-    foundation.newCardStyle && !foundation.newCardStyleV2 ? showStatus : showPR
+    foundation.newCardStyle && !foundation.newCardStyleV2 ? showStatus || showPR : showPR
   const detailsHoverControl = useWorktreeCardDetailsHoverControl()
   const hoverDetailsOpen = detailsHoverControl.hoverOpen
   const { closeHover } = detailsHoverControl
