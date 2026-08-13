@@ -51,7 +51,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
   } = foundation.cardDetails
   // Why: PR focused (v1) draws the PR in its status lane, so the Status toggle owns its refresh.
   const shouldRefreshHostedReview =
-    foundation.newCardStyle && !foundation.newCardStyleV2 ? showStatus : showPR
+    foundation.newCardStyle && !foundation.newCardStyleV2 ? showStatus || showPR : showPR
   const detailsHoverControl = useWorktreeCardDetailsHoverControl()
   // Counted: a card's PR and Linear icon hovers each read reference details while open.
   const [openReferenceHovers, setOpenReferenceHovers] = useState(0)
