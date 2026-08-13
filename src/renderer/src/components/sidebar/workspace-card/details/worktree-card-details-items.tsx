@@ -25,7 +25,6 @@ export function renderWorktreeCardIndicators(
     hasDetails,
     showPR,
     showIssue,
-    newCardStyle,
     newCardStyleV2,
     reviewInStatusLane,
     hasPorts
@@ -77,7 +76,7 @@ export function renderWorktreeCardIndicators(
           issue={card.metaIssue}
           linearIssue={card.metaLinearIssue}
           jiraIssue={card.metaJiraIssue}
-          review={newCardStyle ? null : card.metaReview}
+          review={newCardStyleV2 ? null : card.metaReview}
           comment={card.metaComment}
           automationProvenance={card.metaAutomationProvenance}
           cliProvenance={card.metaCliProvenance}
