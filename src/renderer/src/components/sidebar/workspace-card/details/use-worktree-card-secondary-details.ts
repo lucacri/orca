@@ -244,7 +244,8 @@ export function useWorktreeCardSecondaryDetails({
       issue: metaIssue,
       linearIssue: metaLinearIssue,
       jiraIssue: metaJiraIssue,
-      review: newCardStyle ? null : metaReview,
+      // v2 draws reviews beside the title; v1 and Classic keep the review number in details.
+      review: newCardStyleV2 ? null : metaReview,
       comment: metaComment,
       automationProvenance: metaAutomationProvenance,
       cliProvenance: metaCliProvenance,
