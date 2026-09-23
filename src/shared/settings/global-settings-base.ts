@@ -97,4 +97,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NewTabMenuSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
-  FloatingWorkspaceRolloutSettings
+  FloatingWorkspaceRolloutSettings & {
+    /** Forces a light reading surface on markdown preview/rich editor, independent of the app theme. */
+    markdownPreviewLightBackground?: boolean
+  }
