@@ -30,6 +30,8 @@ import type { RichMarkdownAnnotationTarget } from '../review/rich-markdown-revie
 import type { RichMarkdownReviewNotePosition } from '../review/rich-markdown-review-note-layout'
 import type { DiffComment } from '../../../../../../shared/file-review/diff-comment-types'
 import { focusRichMarkdownEditorFromSearch } from '../search/rich-markdown-search-focus'
+import { cn } from '@/lib/utils'
+import { useMarkdownSurfaceForceLight } from '../../use-markdown-surface-is-dark'
 
 function shouldFocusEmptyEditorFromSurfaceClick(
   event: React.MouseEvent<HTMLDivElement>,
@@ -201,8 +203,12 @@ export function RichMarkdownEditorSurface({
   onCloseTableOfContents
 }: RichMarkdownEditorSurfaceProps): React.JSX.Element {
   const wrapCode = useRichMarkdownCodeWrap(editor)
+  const forceLight = useMarkdownSurfaceForceLight()
   return (
-    <div className="rich-markdown-editor-layout" data-wrap-code={wrapCode}>
+    <div
+      className={cn('rich-markdown-editor-layout', forceLight && 'markdown-force-light')}
+      data-wrap-code={wrapCode}
+    >
       <RichMarkdownTableOfContentsCollapse
         open={showTableOfContents}
         editor={editor}
@@ -294,6 +300,7 @@ export function RichMarkdownEditorSurface({
             isEditing={isEditingLink}
             onDismiss={linkBubbleActions.dismissLinkBubble}
             portalToDocument
+            forceLight={forceLight}
             onSave={linkBubbleActions.handleLinkSave}
             onRemove={linkBubbleActions.handleLinkRemove}
             onEditStart={() => linkBubbleActions.setIsEditingLink(true)}
