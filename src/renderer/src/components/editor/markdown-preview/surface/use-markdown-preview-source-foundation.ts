@@ -14,7 +14,6 @@ import {
   getMarkdownPreviewSourceRelativePath,
   resolveMarkdownPreviewSourceWorktree
 } from '../links/markdown-preview-source-routing'
-import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { usePreserveSectionDuringExternalEdit } from '../viewport/usePreserveSectionDuringExternalEdit'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { resolveQualifiedIndexedFolderWorkspace } from '@/store/folder-workspaces/folder-workspace-record-index'
@@ -24,6 +23,7 @@ import {
   toRuntimeExecutionHostId,
   toSshExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
+import { useMarkdownSurfaceIsDark } from '../../use-markdown-surface-is-dark'
 
 export function useMarkdownPreviewSourceFoundation({
   content,
@@ -162,7 +162,7 @@ export function useMarkdownPreviewSourceFoundation({
   )
   const editorFontZoomLevel = useAppStore((s) => s.editorFontZoomLevel)
   const editorFontSize = computeEditorFontSize(14, editorFontZoomLevel)
-  const isDark = useDocumentDarkTheme()
+  const isDark = useMarkdownSurfaceIsDark()
 
   const renderedContent = usePreserveSectionDuringExternalEdit(content, bodyRef)
 
