@@ -16,7 +16,7 @@ import MermaidBlock from '../../diagrams/MermaidBlock'
 import { useMermaidDiagramExpand } from '../../diagrams/use-mermaid-diagram-expand'
 import { DocumentMarkdownImageCarousel } from '../../document-images/MarkdownImageCarousel'
 import { resolveDocumentCarouselSrc } from '../../document-images/markdown-image-carousel-export'
-import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
+import { useMarkdownSurfaceIsDark } from '../../use-markdown-surface-is-dark'
 import { useTranslate } from '@/i18n/use-translate'
 import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -94,7 +94,7 @@ export function RichMarkdownCodeBlock({
   const copiedResetTimerRef = useRef<number | null>(null)
   // Clipboard IPC may settle after unmount; do not start an orphan reset timer.
   const isMountedRef = useRef(false)
-  const isDark = useDocumentDarkTheme()
+  const isDark = useMarkdownSurfaceIsDark()
   const expandMermaidDiagram = useMermaidDiagramExpand()
 
   const isMermaid = language === 'mermaid'
