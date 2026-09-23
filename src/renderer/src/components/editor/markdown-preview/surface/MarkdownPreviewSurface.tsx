@@ -20,6 +20,7 @@ import type { useMarkdownPreviewDocument } from '../document-worker/use-markdown
 import type { useMarkdownPreviewDocumentSearch } from '../search/use-markdown-preview-document-search'
 import type { Components } from 'react-markdown'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import { MarkdownTableOfContentsPanel } from '../../markdown/navigation/MarkdownTableOfContentsPanel'
 import { MarkdownPreviewBody } from '../render-tree/MarkdownPreviewBody'
 import { useMarkdownCodeCssHighlights } from '@/lib/markdown/markdown-code-css-highlights'
@@ -28,6 +29,7 @@ import { MarkdownPreviewSearchBar } from '../search/MarkdownPreviewSearchBar'
 import type { MarkdownPreviewFoundation } from './use-markdown-preview-foundation'
 import type { MarkdownPreviewReviewActions } from '../review/use-markdown-preview-review-actions'
 import type { MarkdownPreviewViewport } from '../viewport/use-markdown-preview-viewport'
+import { useMarkdownSurfaceForceLight } from '../../use-markdown-surface-is-dark'
 
 export function MarkdownPreviewSurface({
   largePreview,
@@ -67,6 +69,7 @@ export function MarkdownPreviewSurface({
     frontmatterVisible,
     renderedContent
   } = foundation
+  const forceLight = useMarkdownSurfaceForceLight()
 
   const [bodyElement, setBodyElement] = useState<HTMLDivElement | null>(null)
   const [linkBubble, setLinkBubble] = useState<LinkBubbleState | null>(null)
@@ -122,7 +125,7 @@ export function MarkdownPreviewSurface({
   const { navigateToTableOfContentsItem, setRootRef } = viewport
 
   return (
-    <div className="markdown-preview-shell">
+    <div className={cn('markdown-preview-shell', forceLight && 'markdown-force-light')}>
       <HorizontalCollapse
         open={showTableOfContents}
         className="min-h-0"

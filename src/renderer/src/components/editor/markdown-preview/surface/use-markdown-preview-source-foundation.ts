@@ -17,7 +17,6 @@ import {
   getMarkdownPreviewSourceRelativePath,
   resolveMarkdownPreviewSourceWorktree
 } from '../links/markdown-preview-source-routing'
-import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { usePreserveSectionDuringExternalEdit } from '../viewport/usePreserveSectionDuringExternalEdit'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { resolveQualifiedIndexedFolderWorkspace } from '@/store/workspaces/catalog/folder-workspace-record-index'
@@ -31,6 +30,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { appStoreActions } from '@/store/actions'
 import { createProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
+import { useMarkdownSurfaceIsDark } from '../../use-markdown-surface-is-dark'
 
 export function useMarkdownPreviewSourceFoundation({
   content,
@@ -200,7 +200,7 @@ export function useMarkdownPreviewSourceFoundation({
   }, [allDiffComments, sourceRelativePath, sourceRoutingWorktreeId])
   const editorFontZoomLevel = useAppStoreKey('editorFontZoomLevel')
   const editorFontSize = computeEditorFontSize(14, editorFontZoomLevel)
-  const isDark = useDocumentDarkTheme()
+  const isDark = useMarkdownSurfaceIsDark()
 
   const { renderedContent, readingPositionRef } = usePreserveSectionDuringExternalEdit(
     content,

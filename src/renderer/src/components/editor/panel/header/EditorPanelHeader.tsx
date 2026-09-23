@@ -136,6 +136,10 @@ export function EditorPanelHeader({
     'settings',
     (settings) => settings?.editorWordWrap !== false
   )
+  const markdownPreviewLightBackground = useAppStoreKey(
+    'settings',
+    (settings) => settings?.markdownPreviewLightBackground === true
+  )
   const updateSettings = appStoreActions.updateSettings
 
   // Why: Markdown edit tabs expose the default view on right-click; other files keep a plain switcher.
@@ -241,10 +245,12 @@ export function EditorPanelHeader({
           ) : undefined
         }
         reloadAction={reloadControls.menuItem}
+        isMarkdown={isMarkdown}
         isDiffSurface={isDiffSurface}
         diffWordWrap={diffWordWrap}
         diffShowWhitespace={diffShowWhitespace}
         editorWordWrap={editorWordWrap}
+        markdownPreviewLightBackground={markdownPreviewLightBackground}
         shouldShowMarkdownExportAction={shouldShowMarkdownExportAction}
         canExportMarkdownToPdf={canExportMarkdownToPdf}
         canShowMarkdownFrontmatterToggle={canShowMarkdownFrontmatterToggle}
@@ -254,6 +260,9 @@ export function EditorPanelHeader({
           void updateSettings({ diffShowWhitespace: !diffShowWhitespace })
         }
         onToggleEditorWordWrap={() => void updateSettings({ editorWordWrap: !editorWordWrap })}
+        onToggleMarkdownPreviewLightBackground={() =>
+          void updateSettings({ markdownPreviewLightBackground: !markdownPreviewLightBackground })
+        }
         onToggleMarkdownFrontmatter={onToggleMarkdownFrontmatter}
         onExportMarkdownToPdf={onExportMarkdownToPdf}
       />
