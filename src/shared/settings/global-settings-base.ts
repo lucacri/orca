@@ -178,4 +178,6 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     computerAwakeMode?: ComputerAwakeMode
     /** While Keep computer awake holds, hold the display too. Off by default; Modern Standby PCs hold it regardless. */
     keepScreenOn?: boolean
+    /** Forces a light reading surface on markdown preview/rich editor, independent of the app theme. */
+    markdownPreviewLightBackground?: boolean
   }
