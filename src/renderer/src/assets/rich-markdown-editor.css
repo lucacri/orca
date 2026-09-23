@@ -1118,7 +1118,8 @@
   color: var(--orca-hl-light);
 }
 
-.dark .rich-markdown-code-block-wrapper .orca-hl {
+/* Why: `:where` keeps specificity unchanged while skipping forced-light markdown surfaces. */
+.dark .rich-markdown-code-block-wrapper .orca-hl:where(:not(.markdown-force-light *)) {
   color: var(--orca-hl-dark);
 }
 
@@ -1137,7 +1138,7 @@
   text-underline-offset: 0.25em;
 }
 
-.dark .rich-markdown-editor a {
+.dark .rich-markdown-editor a:where(:not(.markdown-force-light *)) {
   color: var(--text-link, #58a6ff);
 }
 
@@ -1152,7 +1153,9 @@
   text-underline-offset: 0.25em;
 }
 
-.dark .rich-markdown-editor .rich-markdown-html-superscript-link {
+.dark
+  .rich-markdown-editor
+  .rich-markdown-html-superscript-link:where(:not(.markdown-force-light *)) {
   color: var(--text-link, #58a6ff);
 }
 
@@ -1437,7 +1440,7 @@
   text-underline-offset: 0.25em;
 }
 
-.dark .rich-markdown-editor .rich-markdown-doc-link {
+.dark .rich-markdown-editor .rich-markdown-doc-link:where(:not(.markdown-force-light *)) {
   color: var(--text-link, #58a6ff);
 }
 
@@ -1464,7 +1467,7 @@
   text-underline-offset: 0.25em;
 }
 
-.dark .rich-markdown-editor .rich-markdown-doc-link-preview {
+.dark .rich-markdown-editor .rich-markdown-doc-link-preview:where(:not(.markdown-force-light *)) {
   color: var(--text-link, #58a6ff);
 }
 
