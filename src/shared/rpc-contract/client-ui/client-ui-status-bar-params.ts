@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { salvagingArray } from '../../validation/zod-salvage'
 
 export const StatusBarItem = lazyZodSchema(() =>
   z.enum([
@@ -16,17 +17,17 @@ export const StatusBarItem = lazyZodSchema(() =>
     'ssh',
     'resource-usage',
     'ports',
-    'git-blame'
+    'git-blame',
+    'ccflare'
   ])
 )
 
 // Older clients still list the removed Gemini CLI usage item; drop it instead of rejecting their list.
+// Why salvage: drop ids this host doesn't know instead of rejecting the whole list (remote-wire-compatibility Rule 4).
 export const StatusBarItems = lazyZodSchema(() =>
-  z
-    .array(z.union([StatusBarItem, z.literal('gemini')]))
-    .transform((items) =>
-      items.filter((item): item is z.infer<typeof StatusBarItem> => item !== 'gemini')
-    )
+  salvagingArray(z.union([StatusBarItem, z.literal('gemini')])).transform((items) =>
+    items.filter((item): item is z.infer<typeof StatusBarItem> => item !== 'gemini')
+  )
 )
 
 const StatusBarUsageFormat = lazyZodSchema(() =>
