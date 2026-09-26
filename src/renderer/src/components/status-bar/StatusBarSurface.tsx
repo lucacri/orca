@@ -34,6 +34,9 @@ const StatusBarVisibilityMenu = lazyWithPreload(() =>
   }))
 )
 const preloadVisibilityMenu = (): void => StatusBarVisibilityMenu.preload()
+const CcflareStatusSegment = lazyWithPreload(() =>
+  import('./CcflareStatusSegment').then((module) => ({ default: module.CcflareStatusSegment }))
+)
 const PortsStatusSegment = lazyWithPreload(() =>
   import('./host-connections/PortsStatusSegment').then((module) => ({
     default: module.PortsStatusSegment
@@ -81,6 +84,7 @@ export function StatusBarSurface({
     showFloatingWorkspaceAttentionDot,
     showGitBlame,
     showPorts,
+    showCcflare,
     showResourceUsage,
     showSsh
   } = controller
@@ -123,6 +127,10 @@ export function StatusBarSurface({
           {showGitBlame ? <GitBlameStatusSegment /> : null}
           {petEnabled ? <PetStatusSegment.WithFallback fallback={null} /> : null}
           {showResourceUsage ? <ResourceUsageStatusSegment.WithFallback fallback={null} /> : null}
+          {showCcflare && !isPairedWebClientWindow() ? (
+            // Why: upstream dropped live density switching (#44647), so the bar is always full-size.
+            <CcflareStatusSegment.WithFallback fallback={null} compact={false} iconOnly={false} />
+          ) : null}
           {showPorts ? <PortsStatusSegment.WithFallback fallback={null} /> : null}
           {showSsh ? <RemoteHostStatus /> : null}
           {showFloatingTerminalToggle && (
