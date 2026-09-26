@@ -1,6 +1,7 @@
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { searchKeywords } from '../search/settings-search-keywords'
+import { getCcflareStatusBarToggleSearchEntry } from './appearance-status-bar-ccflare-toggle-search'
 import { getPlanUsageStatusBarToggles } from './appearance-status-bar-plan-usage-search'
 import { getTokenUsageStatusBarToggles } from './appearance-status-bar-token-usage-search'
 import type { StatusBarToggleEntry } from './status-bar-toggle-entry'
@@ -85,5 +86,6 @@ export const getStatusBarToggles = createLocalizedCatalog((): readonly StatusBar
       'settings.appearance.statusBar.gitBlameToggleDescription',
       'See who last changed the current line and when. Click to open the commit.'
     )
-  }
+  },
+  getCcflareStatusBarToggleSearchEntry()
 ])

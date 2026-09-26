@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { getProviderDisplayName } from '#shared/agent-usage/display/usage-provider-windows'
 import type { StatusBarItem } from '#shared/ui-chrome/ui-chrome-types'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -88,7 +89,10 @@ export function AppearanceStatusBarSetting({
   const allToggles = getStatusBarToggles(t)
   const { providers, enabledProviders, isDetecting, noAgentsDetected } =
     useInstalledUsageProviders(allToggles)
-  const otherToggles = allToggles.filter((toggle) => !isUsageStatusBarProvider(toggle.id))
+  const otherToggles = allToggles.filter(
+    // Why: ccflare is fetched by the desktop main process; a paired web client never renders it.
+    ({ id }) => !isUsageStatusBarProvider(id) && !(id === 'ccflare' && isPairedWebClientWindow())
+  )
   const hasProvidersBlock = isDetecting || noAgentsDetected || providers.length > 0
   const percentageEntry = getUsagePercentageDisplayEntry(t)
   const usageFormatEntry = getStatusBarUsageFormatEntry(t)

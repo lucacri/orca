@@ -20,7 +20,8 @@ const STATUS_BAR_ITEM_VALUES = [
   'ssh',
   'resource-usage',
   'ports',
-  'git-blame'
+  'git-blame',
+  'ccflare'
 ] as const satisfies readonly StatusBarItemId[]
 
 type MissingStatusBarItem = Exclude<StatusBarItemId, (typeof STATUS_BAR_ITEM_VALUES)[number]>
