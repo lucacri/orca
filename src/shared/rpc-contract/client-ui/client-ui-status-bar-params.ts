@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { salvagingArray } from '../../validation/zod-salvage'
 
 export const StatusBarItem = lazyZodSchema(() =>
   z.enum([
@@ -19,7 +20,8 @@ export const StatusBarItem = lazyZodSchema(() =>
     'ssh',
     'resource-usage',
     'ports',
-    'git-blame'
+    'git-blame',
+    'ccflare'
   ])
 )
 
@@ -49,7 +51,8 @@ const StatusBarUsageFormat = lazyZodSchema(() =>
 const OptionalBoolean = lazyZodSchema(() => z.boolean().optional())
 
 export const ClientUiStatusBarFields = {
-  statusBarItems: lazyZodSchema(() => z.array(StatusBarItem).optional()),
+  // Why salvage: drop ids this host doesn't know instead of rejecting the whole list (remote-wire-compatibility Rule 4).
+  statusBarItems: lazyZodSchema(() => salvagingArray(StatusBarItem).optional()),
   _portsStatusBarDefaultAdded: OptionalBoolean,
   _kimiStatusBarDefaultAdded: OptionalBoolean,
   _minimaxStatusBarDefaultAdded: OptionalBoolean,

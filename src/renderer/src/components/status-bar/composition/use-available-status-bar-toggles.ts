@@ -1,4 +1,5 @@
 import { isWebClientLocation } from '../../../app-shell/platform/web-client-location'
+import { isPairedWebClientWindow } from '../../../app-shell/chrome/desktop-window-chrome'
 import { useAppStore } from '../../../store/index'
 import { isRuntimeHostContactRevoked } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { StatusBarItem } from '../../../../../shared/ui-chrome/ui-chrome-types'
@@ -29,6 +30,10 @@ export function useAvailableStatusBarToggles<T extends { id: StatusBarItem }>(
   )
   const effectiveDetectedAgentIds = hasRemoteEnvironments ? null : detectedAgentIds
   return toggles.filter((t) => {
+    // Why: ccflare is fetched by the desktop main process; a paired web client never renders it.
+    if (t.id === 'ccflare' && isPairedWebClientWindow()) {
+      return false
+    }
     if (t.id === 'antigravity') {
       return isAntigravityStatusBarItemAvailable(
         effectiveDetectedAgentIds,
