@@ -62,6 +62,7 @@ export type WorktreeCardMetaBadgesRootProps = WorktreeCardMetaBadgesProps &
     wrapTaskStack?: (
       badge: React.ReactElement<React.HTMLAttributes<HTMLElement>>
     ) => React.ReactNode
+    onOpenReviewInBrowser?: (url: string) => void
   }
 
 export type WorktreeCardDetailsHoverProps = WorktreeCardMetaBadgesProps & {
