@@ -67,7 +67,7 @@ export function renderWorktreeCardIndicators(
   }
   return (
     <div className="flex shrink-0 items-center gap-1">
-      {hasPorts && <WorktreeCardPortsTrigger ports={card.workspacePorts} />}
+      {hasPorts && <WorktreeCardPortsTrigger ports={card.workspacePorts} worktree={worktree} />}
       {hasDetails && (
         <WorktreeCardMetaBadges
           linkedItemCount={detailItemCount}
