@@ -67,6 +67,20 @@ export function visibleReviewCardIds(args: {
   return ids
 }
 
+export function isVisibleReviewRefreshEnabled(
+  groupBy: WorktreeGroupBy,
+  newCardStyle: boolean,
+  cardProps: readonly string[]
+): boolean {
+  return (
+    groupBy === 'pr-status' ||
+    // Why: new-style cards show the linked review number badge when only the PR property is on.
+    (newCardStyle
+      ? cardProps.includes('status') || cardProps.includes('pr')
+      : cardProps.includes('pr') || cardProps.includes('ci'))
+  )
+}
+
 export function useVisiblePrRefreshReporting(args: {
   currentWorktreeId: string | null
   worktreeMap: Map<string, Worktree>
@@ -79,11 +93,12 @@ export function useVisiblePrRefreshReporting(args: {
 }): void {
   const { setVisibleReviewCardWorktreeIds: publish } = getAppStoreState()
   const cardProps = useAppStoreKey('worktreeCardProperties')
-  const enabled =
-    args.groupBy === 'pr-status' ||
-    (args.newCardStyle && !args.newCardStyleV2
-      ? cardProps.includes('status')
-      : cardProps.includes('pr') || cardProps.includes('ci'))
+  // v2 cards draw reviews beside the title, so they refresh like Classic.
+  const enabled = isVisibleReviewRefreshEnabled(
+    args.groupBy,
+    Boolean(args.newCardStyle && !args.newCardStyleV2),
+    cardProps
+  )
 
   useEffect(() => {
     if (!enabled) {
