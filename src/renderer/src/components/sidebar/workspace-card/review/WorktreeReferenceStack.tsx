@@ -220,6 +220,13 @@ const PEEK_LABELS = {
   issue: (number: number) => `#${number}`
 }
 
+export function orderWorkspaceReferences(
+  items: readonly WorkspaceAttachment[],
+  details: WorkspaceReferenceDetailsMap = EMPTY_DETAILS
+): WorkspaceAttachment[] {
+  return [...items].sort((a, b) => priority(a, details) - priority(b, details))
+}
+
 export function WorktreeReferenceStack({
   items,
   details = EMPTY_DETAILS
@@ -228,7 +235,7 @@ export function WorktreeReferenceStack({
   details?: WorkspaceReferenceDetailsMap
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const ordered = [...items].sort((a, b) => priority(a, details) - priority(b, details))
+  const ordered = orderWorkspaceReferences(items, details)
   const front = ordered[0]
   if (!front) {
     return null
