@@ -143,7 +143,8 @@ export function createMarkdownPreviewActions(
               file.operationProvenance ??
               source?.operationProvenance)
         const runtimeEnvironmentId = resolvedRuntimeEnvironmentId
-        const activeResult = buildEditorActiveResult(s, placementWorkspaceId, id)
+        const activeResult =
+          options?.selection === 'none' ? {} : buildEditorActiveResult(s, placementWorkspaceId, id)
 
         if (existing) {
           // Why: a fresh grant means the file was re-resolved; cached bytes may predate it.
@@ -230,7 +231,7 @@ export function createMarkdownPreviewActions(
           'editor',
           false,
           targetGroupId,
-          'focus',
+          options?.selection,
           undefined,
           // Why: a link's chosen group (beside its source) is placement intent, never redirected.
           placement?.kind === 'group' || placement?.kind === 'split'
