@@ -127,7 +127,8 @@ export function createMarkdownPreviewActions(
               file.operationProvenance ??
               source?.operationProvenance)
         const runtimeEnvironmentId = resolvedRuntimeEnvironmentId
-        const activeResult = buildEditorActiveResult(s, placementWorkspaceId, id)
+        const activeResult =
+          options?.selection === 'none' ? {} : buildEditorActiveResult(s, placementWorkspaceId, id)
 
         if (existing) {
           const isPathAlias = existing.filePath !== file.filePath
@@ -218,7 +219,7 @@ export function createMarkdownPreviewActions(
           'editor',
           false,
           targetGroupId,
-          'focus',
+          options?.selection,
           undefined,
           // Why: a link's chosen group (beside its source) is placement intent, never redirected.
           placement?.kind === 'group' || placement?.kind === 'split'
