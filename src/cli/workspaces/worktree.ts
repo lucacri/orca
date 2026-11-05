@@ -1,6 +1,5 @@
 import { withFolderSetupSupportWarning } from './folder-setup-support-warning'
 import { resolveCliSetupCreateFields } from './worktree-setup-approval'
-import { withWorktreeSelectorRecovery } from './worktree-selector-recovery'
 import { cliCaller } from '../automations/automation-caller-chat'
 import type {
   RuntimeWorktreeListResult,
