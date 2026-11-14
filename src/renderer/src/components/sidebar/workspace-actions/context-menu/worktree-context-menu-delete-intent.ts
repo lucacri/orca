@@ -62,7 +62,8 @@ function withDeleteWorktreeFlow(run: (flow: DeleteWorktreeFlow) => void): Promis
 }
 
 function dispatchWorktreeContextMenuDeleteIntent(
-  intent: WorktreeContextMenuDeleteIntent
+  intent: WorktreeContextMenuDeleteIntent,
+  options: { confirmed?: boolean }
 ): Promise<void> {
   if (intent.kind === 'threads') {
     void requestThreadDelete(intent.targets)
@@ -74,6 +75,7 @@ function dispatchWorktreeContextMenuDeleteIntent(
   if (intent.kind === 'worktree') {
     return withDeleteWorktreeFlow((flow) =>
       flow.runWorktreeDelete(intent.worktree.id, {
+        ...(options.confirmed ? { confirmed: true } : {}),
         expectedIdentity: intent.worktree,
         ...(intent.worktree.hostId ? { expectedHostId: intent.worktree.hostId } : {})
       })
@@ -89,9 +91,10 @@ function dispatchWorktreeContextMenuDeleteIntent(
 
 export function runWorktreeContextMenuDeleteIntent(
   intent: WorktreeContextMenuDeleteIntent,
-  onDispatched?: () => void
+  onDispatched?: () => void,
+  options: { confirmed?: boolean } = {}
 ): void {
-  dispatchWorktreeContextMenuDeleteIntent(intent).then(onDispatched, (error: unknown) => {
+  dispatchWorktreeContextMenuDeleteIntent(intent, options).then(onDispatched, (error: unknown) => {
     console.error('[worktree-delete] failed to start delete:', error)
     toast.error(translate('sidebar.workspaceDelete.startFailed', "Couldn't start the delete"), {
       description: translate(

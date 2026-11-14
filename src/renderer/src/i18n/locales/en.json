@@ -10548,6 +10548,11 @@
           "unverifiableHint": "WSL didn’t say whether {{value0}} is running. Adding it starts it if needed.",
           "descriptionOffline": "Git, files and terminals run natively in Linux. WSL projects opened from Windows are offline until you choose Move to … host in their project menu."
         },
+        "WorkspaceDeleteConfirmNotice": {
+          "press": "Press",
+          "again": "again to delete",
+          "againFolder": "again to remove from Orca"
+        },
         "wslHostRowStatus": {
           "connecting": "Starting",
           "reconnecting": "Reconnecting",

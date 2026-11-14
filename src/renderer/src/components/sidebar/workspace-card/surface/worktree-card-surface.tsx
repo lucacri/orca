@@ -4,6 +4,8 @@ import { LoaderCircle } from 'lucide-react'
 
 import { cn } from '@/lib/class-names'
 import { WINDOW_MARKER_ROW_SURFACE_CLASS_NAME } from '@/components/window-ownership/WindowMarkerBadge'
+import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import WorktreeContextMenu from '../../workspace-actions/context-menu/WorktreeContextMenu'
 import { useIsSleepingWorktree } from '@/lib/workspace/sleep/use-worktree-sleep-state'
 import {
@@ -20,6 +22,8 @@ import { useCardThreadRows } from '../../threads/unified/use-card-thread-rows'
 import { useIsUnnamedThread } from '../../threads/unified/use-thread-home-tabs'
 import { agentThreadName } from '../../threads/unified/unnamed-thread-name'
 import { WORKTREE_CARD_SURFACE_LEFT_INSET } from '../../worktree-list/rows/indentation'
+import { useWorkspaceDeleteConfirmationArmed } from '../../workspace-actions/deletion/workspace-delete-confirmation'
+import { WorkspaceDeleteConfirmNotice } from '../../workspace-actions/deletion/WorkspaceDeleteConfirmNotice'
 
 let contentObserver: ResizeObserver | undefined
 
@@ -165,6 +169,8 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
     )
   const { cardStyle } = geometryFor(frame.statusLane)
   const titleOnlyCard = frame.singleLine
+  const worktreeIdentity = getWorktreeHostIdentity(worktree)
+  const deleteArmed = useWorkspaceDeleteConfirmationArmed(worktreeIdentity) && !affiliateListMode
 
   const cardBody = (
     <div
@@ -247,6 +253,12 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
       >
         {parentCardContent}
       </div>
+      {deleteArmed && !isDeleting ? (
+        <WorkspaceDeleteConfirmNotice
+          identity={worktreeIdentity}
+          isFolder={parseWorkspaceKey(worktree.id)?.type === 'folder'}
+        />
+      ) : null}
     </div>
   )
 
