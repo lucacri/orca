@@ -38,10 +38,8 @@ import {
   registerWorktreeViewportKeyboardHandler
 } from '../listing/visible-worktrees'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import {
-  runWorktreeContextMenuDeleteIntent,
-  type WorktreeContextMenuDeleteIntent
-} from '../../workspace-actions/context-menu/worktree-context-menu-delete-intent'
+import type { WorktreeContextMenuDeleteIntent } from '../../workspace-actions/context-menu/worktree-context-menu-delete-intent'
+import { requestSidebarWorkspaceDelete } from './use-sidebar-workspace-delete-keyboard'
 import { focusProjects } from './focus-workspace-surface'
 
 export { withKeyboardPreview } from './worktree-keyboard-cycle'
@@ -271,7 +269,7 @@ export function useWorktreeListKeyboardNavigation(onPendingFocus?: () => void) {
   const deleteSelection = useCallback(
     (intent: WorktreeContextMenuDeleteIntent) => {
       dropPreview()
-      runWorktreeContextMenuDeleteIntent(intent)
+      requestSidebarWorkspaceDelete(intent)
     },
     [dropPreview]
   )
