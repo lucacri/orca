@@ -84,7 +84,7 @@ export function StatusBarSurface({
     showFloatingWorkspaceAttentionDot,
     showGitBlame,
     showPorts,
-    showCcflare,
+    statusBarItems,
     showResourceUsage,
     showSsh
   } = controller
@@ -127,7 +127,7 @@ export function StatusBarSurface({
           {showGitBlame ? <GitBlameStatusSegment /> : null}
           {petEnabled ? <PetStatusSegment.WithFallback fallback={null} /> : null}
           {showResourceUsage ? <ResourceUsageStatusSegment.WithFallback fallback={null} /> : null}
-          {showCcflare && !isPairedWebClientWindow() ? (
+          {statusBarItems.includes('ccflare') && !isPairedWebClientWindow() ? (
             // Why: upstream dropped live density switching (#44647), so the bar is always full-size.
             <CcflareStatusSegment.WithFallback fallback={null} compact={false} iconOnly={false} />
           ) : null}
