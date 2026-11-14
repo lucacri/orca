@@ -2,6 +2,8 @@ import React from 'react'
 import { LoaderCircle } from 'lucide-react'
 
 import { cn } from '@/lib/class-names'
+import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import WorktreeContextMenu from '../../workspace-actions/context-menu/WorktreeContextMenu'
 import { useIsSleepingWorktree } from '../../workspace-actions/sleep/use-worktree-sleep-state'
 import { getWorktreeCardFrameGeometry } from './worktree-card-frame-geometry'
@@ -10,6 +12,8 @@ import { DEFAULT_WORKSPACE_CARD_TEMPLATE } from '../template/default-workspace-c
 import { renderWorkspaceCardTemplate } from '../template/render-workspace-card-template'
 import { WorktreeCardTitleStatusProvider } from './worktree-card-title-status'
 import { WORKTREE_CARD_SURFACE_LEFT_INSET } from '../../worktree-list/rows/indentation'
+import { useWorkspaceDeleteConfirmationArmed } from '../../workspace-actions/deletion/workspace-delete-confirmation'
+import { WorkspaceDeleteConfirmNotice } from '../../workspace-actions/deletion/WorkspaceDeleteConfirmNotice'
 
 /** Shape, inset and transitions every sidebar card row shares; inactive rows add `worktree-sidebar-card-hover`.
  *  Only opacity fades: hover and active paint snap with the agent row and host pill, so two cards never look selected (#49241). */
@@ -77,6 +81,8 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
   )
   const { cardStyle } = geometryFor(frame.statusLane)
   const titleOnlyCard = frame.singleLine
+  const worktreeIdentity = getWorktreeHostIdentity(worktree)
+  const deleteArmed = useWorkspaceDeleteConfirmationArmed(worktreeIdentity) && !affiliateListMode
 
   const cardBody = (
     <div
@@ -148,6 +154,12 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
       ) : (
         parentCardContent
       )}
+      {deleteArmed && !isDeleting ? (
+        <WorkspaceDeleteConfirmNotice
+          identity={worktreeIdentity}
+          isFolder={parseWorkspaceKey(worktree.id)?.type === 'folder'}
+        />
+      ) : null}
     </div>
   )
 
