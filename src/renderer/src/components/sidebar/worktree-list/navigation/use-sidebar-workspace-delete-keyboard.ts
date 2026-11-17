@@ -5,7 +5,7 @@ import type { KeybindingOverrides } from '../../../../../../shared/keybindings/t
 import { createKeyboardDoubleTapReader } from '@/hooks/app-commands/keyboard-double-tap-reader'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace-scope'
+import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import {
   armWorkspaceDeleteConfirmation,
   confirmWorkspaceDeleteConfirmation
