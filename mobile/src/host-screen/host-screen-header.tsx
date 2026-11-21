@@ -12,7 +12,12 @@ import {
   UserCircle
 } from 'lucide-react-native'
 import type { ActionSheetAction } from '../components/sheets/ActionSheetModal'
-import { hostDiagnosticsAction, hostEditAction } from '../host-list-action-sheet-actions'
+import {
+  hostCopyConnectionIdActions,
+  hostDiagnosticsAction,
+  hostEditAction
+} from '../host-list-action-sheet-actions'
+import { useClipboardWriter } from '../platform/clipboard/clipboard'
 import { NavBar, NavBarSubtitleText } from '../components/nav-bar/NavBar'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { PullDownMenu } from '../components/nav-bar/PullDownMenu'
@@ -125,7 +130,13 @@ export function HostConnectionStatus({
 const RECONNECT_TARGET = 44
 const RECONNECT_OVERHANG = -(RECONNECT_TARGET - type.navSubtitle.lineHeight) / 2
 
-export function HostScreenHeader({ controller }: { controller: HostScreenController }) {
+export function HostScreenHeader({
+  controller,
+  showToast
+}: {
+  controller: HostScreenController
+  showToast: (message: string) => void
+}) {
   const t = useMobileTranslation()
   const {
     actions,
@@ -138,6 +149,7 @@ export function HostScreenHeader({ controller }: { controller: HostScreenControl
     onHideSidebar,
     router
   } = controller
+  const clipboard = useClipboardWriter()
   const moreRef = useRef<HostInstance>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sharedLinksOpen, setSharedLinksOpen] = useState(false)
@@ -220,7 +232,11 @@ export function HostScreenHeader({ controller }: { controller: HostScreenControl
   // Unlike the screens above, these work on the saved host, so they stay offered while disconnected.
   const hostGroup: ActionSheetAction[] = [
     hostEditAction(() => actions.navigateFromHostList(`${hostPath}/edit`), t),
-    hostDiagnosticsAction(() => router.push({ pathname: '/connection-log', params: { hostId } }), t)
+    hostDiagnosticsAction(
+      () => router.push({ pathname: '/connection-log', params: { hostId } }),
+      t
+    ),
+    ...hostCopyConnectionIdActions(hostId, clipboard.writeText, showToast, t)
   ]
   return (
     <>

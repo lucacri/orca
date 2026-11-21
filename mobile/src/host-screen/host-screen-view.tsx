@@ -2,7 +2,7 @@ import { memo, useEffect, useState, type ComponentProps } from 'react'
 import { AccessibilityInfo, View } from 'react-native'
 import { CircleAlert } from 'lucide-react-native'
 import { MobileStateView } from '../components/feedback/MobileStateView'
-import { TransientToast } from '../components/feedback/TransientToast'
+import { TransientToast, useTransientToast } from '../components/feedback/TransientToast'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { hostScreenStylesSheet as stylesSheet } from './host-screen-styles'
@@ -74,6 +74,7 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
   const t = useMobileTranslation()
   const [bottomBarHeight, setBottomBarHeight] = useState(0)
   const botGroupEditor = useMobileBotGroupEditor(controller)
+  const toast = useTransientToast()
   if (controller.state.error) {
     return (
       <View style={styles.container}>
@@ -89,7 +90,7 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.topChromeSafeArea} edges={['top']}>
-        <HostScreenHeader controller={controller} />
+        <HostScreenHeader controller={controller} showToast={toast.showToast} />
       </SafeAreaView>
       <HostWorkspaceListWhenVisible
         hidden={controller.hidden}
@@ -101,6 +102,7 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
       <HostBottomBar controller={controller} onCoveredHeightChange={setBottomBarHeight} />
       <HostScreenOverlays controller={controller} />
       {botGroupEditor.sheets}
+      <TransientToast message={toast.message} bottomInset={bottomBarHeight} />
     </View>
   )
 }
