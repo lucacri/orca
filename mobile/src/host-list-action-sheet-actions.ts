@@ -1,4 +1,4 @@
-import { Activity, Edit3, PowerOff, RefreshCw } from 'lucide-react-native'
+import { Activity, Copy, Edit3, PowerOff, RefreshCw } from 'lucide-react-native'
 import type { ActionSheetAction } from './components/sheets/ActionSheetModal'
 import type { ConnectionState } from './transport/connection/connection-state'
 import type { HostProfile } from './host-catalog/host-profile'
@@ -89,4 +89,30 @@ export function hostEditAction(onPress: () => void, t: Translate): ActionSheetAc
     closeBeforePress: true,
     onPress
   }
+}
+
+// The phone mints this id at pairing and never tells the desktop, so orca:///h/<id>/… links need it copied from here.
+export function hostCopyConnectionIdActions(
+  hostId: string,
+  writeText: (value: string) => Promise<void>,
+  showToast: (message: string) => void,
+  t: Translate
+): ActionSheetAction[] {
+  if (!hostId) {
+    return []
+  }
+  return [
+    {
+      id: 'copyConnectionId',
+      label: t('hostScreen.hostListActionSheetActions.copyConnectionId', 'Copy connection ID'),
+      icon: Copy,
+      closeBeforePress: true,
+      onPress: () =>
+        void writeText(hostId).then(
+          () => showToast(t('hostScreen.hostListActionSheetActions.copied', 'Copied')),
+          () =>
+            showToast(t('hostScreen.hostListActionSheetActions.copyFailed', 'Couldn’t copy the ID'))
+        )
+    }
+  ]
 }
