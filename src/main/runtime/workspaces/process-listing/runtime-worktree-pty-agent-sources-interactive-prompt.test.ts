@@ -23,6 +23,7 @@ function sourceFor(entry: Partial<AgentStatusIpcPayload>) {
       } as AgentStatusIpcPayload
     ],
     mirroredWorktreeIdByTabId: new Map(),
+    screenMayHoldDialog: () => false,
     connectedPtyEvidence: {
       tabIds: new Set(['tab-1']),
       paneKeys: new Set(),
