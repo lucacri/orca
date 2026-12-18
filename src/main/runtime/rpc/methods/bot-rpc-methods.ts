@@ -1,4 +1,5 @@
 import { BOT_IMESSAGE_SETUP } from './bots-imessage'
+import { BOT_MATRIX_SETUP } from './bots-matrix'
 import { BOT_GROUP_METHODS } from './bot-groups'
 import { BOT_METHODS } from './bots'
 import { BOT_TAKE_OVER_METHOD } from './bots-take-over'
@@ -52,6 +53,7 @@ export const BOT_RPC_METHODS = [
   ...BOT_GITHUB_METHODS,
   ...BOT_DISCORD_METHODS,
   BOT_IMESSAGE_SETUP,
+  BOT_MATRIX_SETUP,
   ...BOT_TELEGRAM_METHODS,
   ...BOT_LARK_METHODS,
   ...BOT_CONNECT_METHODS,

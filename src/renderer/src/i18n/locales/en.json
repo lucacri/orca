@@ -35355,6 +35355,49 @@
       "unavailable": "No pending decisions available.",
       "activity": "View activity",
       "loadFailed": "Could not load pending decisions."
+    },
+    "matrix": {
+      "error": {
+        "botLinked": "This bot already has a Matrix account.",
+        "accountInUse": "That Matrix account is linked to another bot.",
+        "accountIsOwner": "Give the bot its own Matrix account, not yours.",
+        "ownerInvalid": "Your Matrix ID should look like @you:example.org.",
+        "homeserver": "The homeserver address must start with https://.",
+        "login": "The homeserver refused that user or password.",
+        "keychain": "The system keychain is unavailable, so the login cannot be stored safely.",
+        "localOnly": "Change this on the computer the bot runs on.",
+        "notConnected": "That Matrix account is not connected.",
+        "generic": "Could not connect to Matrix. Try again."
+      },
+      "state": {
+        "connected": "Connected",
+        "failed": "Not connected"
+      },
+      "connecting": "Connecting…",
+      "title": "Matrix",
+      "connect": "Connect",
+      "pitch": "Talk to {{name}} from Element, in an encrypted room on your own homeserver.",
+      "deviceUnverified": "This bot’s device could not be verified, so Element may refuse to send it messages.",
+      "howTo": "Invite {{userId}} to an encrypted room, or start a chat with it. In a room with other people, mention it.",
+      "whoCanAsk": "Who can ask",
+      "owner": "{{userId}} (owner)",
+      "remove": "Remove",
+      "contextOnly": "Everyone else in a room is read as context only and can never instruct {{name}}.",
+      "allowLabel": "Matrix ID to allow",
+      "allowPlaceholder": "@teammate:example.org",
+      "allow": "Allow",
+      "retry": "Retry",
+      "disconnect": "Disconnect",
+      "setupTitle": "Connect {{name}} to Matrix",
+      "setupNote": "Create a Matrix account for the bot on your homeserver first. Its password is used once to sign in and is not saved; the login is stored encrypted on this computer.",
+      "homeserver": "Homeserver address",
+      "homeserverPlaceholder": "https://matrix.example.org",
+      "botUser": "The bot’s Matrix user",
+      "botUserPlaceholder": "@homeybot:example.org",
+      "botPassword": "The bot’s password",
+      "ownerId": "Your Matrix ID (only you can ask at first)",
+      "ownerPlaceholder": "@you:example.org",
+      "cancel": "Cancel"
     }
   },
   "plugins": {
