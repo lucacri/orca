@@ -24,5 +24,7 @@ export const BUNDLED_MAIN_DEPENDENCIES = new Set([
   'qrcode',
   // Cold Windows Defender scans each loose file on first read; ~1,250 files froze the window after paint.
   'electron-updater',
-  'posthog-node'
+  'posthog-node',
+  // Fork Matrix connector: bundling avoids shipping its ~130 appservice-only deps (express, postgres).
+  '@vector-im/matrix-bot-sdk'
 ])
