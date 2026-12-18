@@ -1,3 +1,5 @@
+import { matrixHostSlot } from '../matrix/matrix-host-install'
+
 type ReplyDrainer = { repliesFilled(): void } | null | undefined
 
 export type ReplyDrainers = {
@@ -14,7 +16,11 @@ export type ReplyDrainers = {
 /** Wakes every drainer of the shared reply outbox. */
 export function wakeReplyDrainers(runtime: ReplyDrainers): void {
   const { bots } = runtime.parts
-  ;[bots.getConnectorCloud?.(), bots.telegramHost, bots.larkHost, bots.imessageHost].forEach(
-    (drainer) => drainer?.repliesFilled()
-  )
+  ;[
+    bots.getConnectorCloud?.(),
+    bots.telegramHost,
+    bots.larkHost,
+    bots.imessageHost,
+    matrixHostSlot.host
+  ].forEach((drainer) => drainer?.repliesFilled())
 }

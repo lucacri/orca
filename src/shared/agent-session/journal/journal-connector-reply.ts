@@ -44,7 +44,8 @@ export const answersThroughOutbox = (source: string): boolean =>
   source === 'teams' ||
   source === 'telegram' ||
   source === 'lark' ||
-  source === 'imessage'
+  source === 'imessage' ||
+  source === 'matrix'
 
 /** Who may still settle a row: a cut a continuation is owed, and the committed
  *  continuation message that claimed it. A restart cut names a turn or a send; a usage-limit cut

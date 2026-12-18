@@ -8,6 +8,7 @@ import type {
   InstalledTelegramHost,
   TelegramHostService
 } from '../../../telegram/telegram-host-install'
+import { forgetMatrixBot } from '../../../matrix/matrix-host-install'
 import { loadBotSubsystems } from '../../construction/bot-subsystems-slot'
 import type { LazyBotShareServices } from '../../orca-runtime-bot-shares'
 import type { RuntimeBotsDeps } from '../runtime-bots-contract'
@@ -58,6 +59,7 @@ export async function forgetDeletedBot(
   await revokeDeletedBotShareDevices(host.botShareDevices, botId)
   void forgetOnTelegram(messaging, botId)?.catch(() => undefined)
   void messaging.larkHost?.forgetBot(botId).catch(() => undefined)
+  forgetMatrixBot(botId)
   void bots.slackIcons.forget(botId).catch(() => undefined)
 }
 

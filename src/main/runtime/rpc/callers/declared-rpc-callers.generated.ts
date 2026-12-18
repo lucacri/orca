@@ -417,6 +417,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'bots.list': CALLERS_5,
   'bots.lookAround.lookNow': CALLERS_1,
   'bots.lookAround.set': CALLERS_1,
+  'bots.matrix.setup': CALLERS_12,
   'bots.memory.edit': CALLERS_1,
   'bots.memory.forget': CALLERS_1,
   'bots.memory.history': CALLERS_1,

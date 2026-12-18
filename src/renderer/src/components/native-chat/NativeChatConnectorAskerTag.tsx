@@ -8,6 +8,7 @@ import { GitHubIcon } from '../icons/GitHubIcon'
 import { IMessageIcon } from '../icons/IMessageIcon'
 import { LarkIcon } from '../icons/LarkIcon'
 import { LinearIcon } from '../icons/LinearIcon'
+import { MatrixIcon } from '../icons/MatrixIcon'
 import { SlackIcon } from '../icons/SlackIcon'
 import { TeamsIcon } from '../icons/TeamsIcon'
 import { TelegramIcon } from '../icons/TelegramIcon'
@@ -25,7 +26,8 @@ export const CONNECTOR_SOURCE_ICONS: Record<
   teams: TeamsIcon,
   telegram: TelegramIcon,
   lark: LarkIcon,
-  imessage: IMessageIcon
+  imessage: IMessageIcon,
+  matrix: MatrixIcon
 }
 
 /** "Sam Lee · Slack" over a message Orca delivered from a connector; opens where it was written. */
