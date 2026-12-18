@@ -51,6 +51,8 @@ supportedArchitectures:
 allowBuilds:
   # Its postinstall only hardlinks the platform binary over the JS launcher.
   '@ast-grep/cli': true
+  # Its postinstall downloads the prebuilt crypto library for this platform.
+  '@matrix-org/matrix-sdk-crypto-nodejs': true
   '@parcel/watcher': true
   '@swc/core': false
   '@vscode/windows-process-tree': false

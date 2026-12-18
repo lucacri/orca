@@ -26,5 +26,7 @@ export const BUNDLED_MAIN_DEPENDENCIES = new Set([
   'electron-updater',
   'posthog-node',
   // Dictation's Traditional Chinese tables, loaded by import() on first use; packaging ships no extra node_modules.
-  'opencc-js'
+  'opencc-js',
+  // Fork Matrix connector: bundling avoids shipping its ~130 appservice-only deps (express, postgres).
+  '@vector-im/matrix-bot-sdk'
 ])
