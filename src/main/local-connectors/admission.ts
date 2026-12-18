@@ -4,7 +4,7 @@ import type { ConnectorContextItem } from '../../shared/connectors/connector-clo
 import { botPausedSentence } from '../../shared/connectors/connector-failure-copy'
 import type { ConnectorSource } from '../../shared/connectors/external-conversation-link'
 
-export type LocalConnectorSource = 'lark' | 'telegram' | 'imessage'
+export type LocalConnectorSource = 'lark' | 'telegram' | 'imessage' | 'matrix'
 export type SenderRole = 'owner' | 'member'
 export type AdmissionNoticeKind = 'not_allowed' | 'bot_paused'
 export type ChatBot = Pick<Bot, 'name' | 'paused' | 'members'>
