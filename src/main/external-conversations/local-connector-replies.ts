@@ -17,6 +17,7 @@ import { parseTelegramConversationExternalId } from '../telegram/telegram-addres
 import { telegramReplyAccount } from '../telegram/telegram-bridge-delivery'
 import { larkReplyAccount, parseLarkConversationExternalId } from '../lark/lark-message-text'
 import { enqueueLocalFilledReply } from '../local-connectors/disconnect-replies'
+import { matrixReplyAccount, parseMatrixExternalId } from '../matrix/matrix-addressing'
 
 type Filled = JournalConnectorReplyRow & { fill: NonNullable<JournalConnectorReplyRow['fill']> }
 
@@ -90,7 +91,11 @@ const LOCAL_REPLY_ACCOUNTS: Record<string, (externalId: string) => string | null
     return parsed ? larkReplyAccount(parsed.appId) : null
   },
   // A binding's conversation id is its outbox account.
-  imessage: (id) => (id.startsWith('imessage:') ? id : null)
+  imessage: (id) => (id.startsWith('imessage:') ? id : null),
+  matrix: (id) => {
+    const target = parseMatrixExternalId(id)
+    return target ? matrixReplyAccount(target.accountId) : null
+  }
 }
 
 // Replies being written, by pane and reply id.

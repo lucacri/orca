@@ -1,3 +1,5 @@
+import { matrixHostSlot } from '../matrix/matrix-host-install'
+
 type ReplyDrainer = { repliesFilled(): void } | null | undefined
 
 export type ReplyDrainers = {
@@ -13,6 +15,7 @@ export function wakeReplyDrainers(runtime: ReplyDrainers): void {
     runtime.getConnectorCloud?.(),
     runtime.telegramHost,
     runtime.larkHost,
-    runtime.imessageHost
+    runtime.imessageHost,
+    matrixHostSlot.host
   ].forEach((drainer) => drainer?.repliesFilled())
 }

@@ -21,6 +21,7 @@ import { runtimeConversationHost } from '../external-conversations/external-conv
 import { imessageConnectorOn } from '../imessage/imessage-switch'
 import { installLocalThreadMute } from '../local-connectors/admission'
 import { installTelegramHost } from '../telegram/telegram-host-install'
+import { installMatrixHost, matrixHostSlot } from '../matrix/matrix-host-install'
 import { installLarkHost } from '../lark/lark-host-install'
 import { localLinkThreadMute } from './connector-thread-mute-saves'
 import { splitBotsByOlderBuildSupport } from '../../shared/bots/bot-older-build-support'
@@ -253,6 +254,26 @@ export function installConnectorHost({
   stops.push(() => {
     runtime.telegramHostLifecycle = null
     telegramInstall.stop()
+  })
+  const matrixInstall = installMatrixHost({
+    deps: {
+      userDataPath,
+      getBots: () => store.getBots(),
+      seam: async () => {
+        await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
+        return runtime.getExternalConversationSeam()
+      },
+      host: () => runtimeConversationHost(runtime),
+      onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] })
+    },
+    onInstance: (service) => {
+      matrixHostSlot.host = service
+    }
+  })
+  matrixHostSlot.lifecycle = matrixInstall
+  stops.push(() => {
+    matrixHostSlot.lifecycle = null
+    matrixInstall.stop()
   })
   const larkInstall = installLarkHost({
     deps: {

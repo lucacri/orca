@@ -53,15 +53,17 @@ type SenderHost = {
 
 const MB = 1024 * 1024
 const REFUSAL_DETAIL_MAX_CHARS = 200
+// Matrix (fork-only) is text-only for now, so it has no limits and is refused like a cloud source.
+type FileConnectorSource = Exclude<LocalConnectorSource, 'matrix'>
 const LOCAL_FILE_OUT_LIMITS: Record<
-  LocalConnectorSource,
+  FileConnectorSource,
   { maxBytes: number; maxImageBytes: number }
 > = {
   lark: { maxBytes: 30 * MB, maxImageBytes: 10 * MB },
   telegram: { maxBytes: 50 * MB, maxImageBytes: 10 * MB },
   imessage: { maxBytes: 50 * MB, maxImageBytes: 50 * MB }
 }
-const isLocal = (s: ConnectorSource): s is LocalConnectorSource =>
+const isLocal = (s: ConnectorSource): s is FileConnectorSource =>
   s === 'lark' || s === 'telegram' || s === 'imessage'
 
 async function sniffImageMime(filePath: string): Promise<ImageFileSignature['mimeType'] | null> {

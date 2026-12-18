@@ -22,6 +22,7 @@ import { BotTelegramCard } from '@/components/bots/telegram/BotTelegramCard'
 import { BotGoogleCard } from '@/components/bots/google/BotGoogleCard'
 import { BotLarkCard } from '@/components/bots/lark/BotLarkCard'
 import { BotLinearCard } from '@/components/bots/linear/BotLinearCard'
+import { BotMatrixCard } from '@/components/bots/matrix/BotMatrixCard'
 import { BotSlackCard } from '@/components/bots/slack/BotSlackCard'
 import { BotWebhooksCard } from '@/components/bots/webhooks/BotWebhooksCard'
 import { BotCloudSignInNotice } from '@/components/bots/BotCloudSignInNotice'
@@ -216,38 +217,41 @@ export function BotConnectorsSection({
     }
   }
   return (
-    <AddConnectorButton
-      bot={bot}
-      trigger={(open) =>
-        entries.length === 0 && !inventory.loading ? (
-          <section className="flex flex-col gap-0.5">
-            <BotConnectorsHostNotice bot={bot} />
-            <NoConnectors bot={bot} onAdd={readOnly ? null : open} />
-          </section>
-        ) : (
-          <section className="flex flex-col gap-0.5" onKeyDown={onKeyDown}>
-            <BotConnectorList
-              title={t('settings.bots.connectors', 'Connectors')}
-              onAdd={readOnly ? null : open}
-              page={page}
-              notices={
-                <>
-                  <BotCloudSignInNotice bot={bot} webhooks={webhooks === 'added'} />
-                  <BotConnectorsHostNotice bot={bot} />
-                </>
-              }
-            >
-              {entries.length === 0 ? (
-                <DelayedLoadingStatus
-                  label={t('common.loading', 'Loading…')}
-                  className="my-4 justify-center"
-                />
-              ) : null}
-              <BotConnectorPageShown.Provider value={page}>{rows}</BotConnectorPageShown.Provider>
-            </BotConnectorList>
-          </section>
-        )
-      }
-    />
+    <>
+      <AddConnectorButton
+        bot={bot}
+        trigger={(open) =>
+          entries.length === 0 && !inventory.loading ? (
+            <section className="flex flex-col gap-0.5">
+              <BotConnectorsHostNotice bot={bot} />
+              <NoConnectors bot={bot} onAdd={readOnly ? null : open} />
+            </section>
+          ) : (
+            <section className="flex flex-col gap-0.5" onKeyDown={onKeyDown}>
+              <BotConnectorList
+                title={t('settings.bots.connectors', 'Connectors')}
+                onAdd={readOnly ? null : open}
+                page={page}
+                notices={
+                  <>
+                    <BotCloudSignInNotice bot={bot} webhooks={webhooks === 'added'} />
+                    <BotConnectorsHostNotice bot={bot} />
+                  </>
+                }
+              >
+                {entries.length === 0 ? (
+                  <DelayedLoadingStatus
+                    label={t('common.loading', 'Loading…')}
+                    className="my-4 justify-center"
+                  />
+                ) : null}
+                <BotConnectorPageShown.Provider value={page}>{rows}</BotConnectorPageShown.Provider>
+              </BotConnectorList>
+            </section>
+          )
+        }
+      />
+      {page === null ? <BotMatrixCard bot={bot} readOnly={readOnly} /> : null}
+    </>
   )
 }
