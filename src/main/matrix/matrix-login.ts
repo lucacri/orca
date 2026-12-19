@@ -1,5 +1,6 @@
 // Password login and log hygiene for the Matrix connector. Tokens and passphrases registered here
 // are cut out of anything the connector logs.
+import { inspect } from 'node:util'
 import { LogService, MatrixAuth } from '@vector-im/matrix-bot-sdk'
 import type { BotMatrixError } from '../../shared/connector-bot-matrix-contract'
 import type { MatrixAccount } from './matrix-credential-store'
@@ -19,7 +20,12 @@ export const matrixSecrets = new Set<string>()
 const secrets = matrixSecrets
 /** An error as loggable text, with every known token and passphrase cut out. */
 export const redactMatrixSecrets = (value: unknown): string => {
-  let text = value instanceof Error ? `${value.name}: ${value.message}` : String(value)
+  let text =
+    value instanceof Error
+      ? `${value.name}: ${value.message}`
+      : typeof value === 'object'
+        ? inspect(value, { depth: 2 })
+        : String(value)
   for (const secret of secrets) {
     text = text.split(secret).join('[redacted]')
   }

@@ -4,21 +4,25 @@
 import { createHash } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { OlmMachine, RoomId, UserId } from '@matrix-org/matrix-sdk-crypto-nodejs'
+import { type OlmMachine, RoomId, UserId } from '@matrix-org/matrix-sdk-crypto-nodejs'
 import {
   MatrixClient,
   RustSdkCryptoStorageProvider,
   SimpleFsStorageProvider
 } from '@vector-im/matrix-bot-sdk'
+import {
+  cryptoEngine,
+  ensureMatrixIdentity,
+  MATRIX_STORE_SQLITE as STORE_SQLITE,
+  openSealedMatrixCrypto
+} from './matrix-crypto-setup'
 import { matrixSecrets as secrets, quietSdkLogs, redactMatrixSecrets } from './matrix-login'
 import { mentionsMatrixUser } from './matrix-addressing'
 import type { MatrixAccount } from './matrix-credential-store'
 import type { MatrixInboundMessage } from './matrix-router'
 
 // const enums of the crypto module, which isolatedModules cannot import by name.
-const STORE_SQLITE = 0
-const SHIELD_NONE = 2
-const SHIELD_CODE_UNKNOWN_DEVICE = 1
+const [SHIELD_NONE, SHIELD_CODE_UNKNOWN_DEVICE] = [2, 1]
 
 type RawEvent = {
   event_id?: string
@@ -32,12 +36,6 @@ type RawEvent = {
     'm.new_content'?: unknown
   }
 }
-type CryptoEngine = { machine: OlmMachine; run(): Promise<void> }
-function cryptoEngine(client: MatrixClient | null): CryptoEngine | undefined {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SDK keeps its engine private; 0.12.0 (pinned exactly) has these two members, and both uses tolerate undefined.
-  return (client?.crypto as unknown as { engine?: CryptoEngine } | undefined)?.engine
-}
-
 export type MatrixClientHandlers = {
   onMessage: (message: MatrixInboundMessage) => void
   /** An encrypted message the bot holds no key for. */
@@ -46,7 +44,6 @@ export type MatrixClientHandlers = {
 }
 
 // One at a time: the passphrase is passed by briefly wrapping a static the SDK calls.
-let preparing: Promise<void> = Promise.resolve()
 
 export class MatrixAccountClient {
   private client: MatrixClient | null = null
@@ -72,19 +69,24 @@ export class MatrixAccountClient {
     secrets.add(this.account.accessToken)
     secrets.add(this.account.cryptoPassphrase)
     await mkdir(this.dir, { recursive: true, mode: 0o700 })
+    const store = new RustSdkCryptoStorageProvider(join(this.dir, 'crypto'), STORE_SQLITE)
     const client = new MatrixClient(
       this.account.homeserverUrl,
       this.account.accessToken,
       new SimpleFsStorageProvider(join(this.dir, 'sync.json')),
-      new RustSdkCryptoStorageProvider(join(this.dir, 'crypto'), STORE_SQLITE)
+      store
     )
     this.client = client
-    await this.prepareSealed(client)
     const who = await client.getWhoAmI()
     if (who.user_id !== this.account.userId || who.device_id !== this.account.deviceId) {
       throw new Error('matrix_account_mismatch')
     }
-    const recoveryKey = await this.ensureIdentity(client)
+    const path = await store.getMachineStoragePath(who.device_id)
+    await openSealedMatrixCrypto(client, this.account, path)
+    const identity = await ensureMatrixIdentity(client, this.account.recoveryKey)
+    this.deviceVerified = identity.verified
+    this.lastError = identity.verified ? this.lastError : 'device_not_verified'
+    const recoveryKey = identity.recoveryKey
     this.displayName = await client
       .getUserProfile(this.account.userId)
       .then((profile: { displayname?: string }) => profile?.displayname)
@@ -164,47 +166,6 @@ export class MatrixAccountClient {
 
   private machine(): OlmMachine | undefined {
     return cryptoEngine(this.client)?.machine
-  }
-
-  // The SDK opens its key store with an empty passphrase; this run of prepare() gets ours instead.
-  private prepareSealed(client: MatrixClient): Promise<void> {
-    const run = preparing.then(async () => {
-      const original = OlmMachine.initialize
-      OlmMachine.initialize = (userId, deviceId, path, _passphrase, type) =>
-        original.call(OlmMachine, userId, deviceId, path, this.account.cryptoPassphrase, type)
-      try {
-        await client.crypto.prepare()
-      } finally {
-        OlmMachine.initialize = original
-      }
-    })
-    preparing = run.catch(() => undefined)
-    return run
-  }
-
-  private async ensureIdentity(client: MatrixClient): Promise<string | undefined> {
-    const machine = this.machine()
-    if (!machine) {
-      throw new Error('matrix_crypto_unavailable')
-    }
-    const signed = async (): Promise<boolean> =>
-      Boolean((await machine.getDevice(machine.userId, machine.deviceId))?.isCrossSignedByOwner())
-    let recoveryKey: string | undefined
-    try {
-      if (!(await signed())) {
-        if (this.account.recoveryKey) {
-          await client.crypto.confirmIdentityWithRecoveryKey(this.account.recoveryKey)
-        } else {
-          recoveryKey = await client.crypto.createIdentity()
-        }
-      }
-      this.deviceVerified = await signed()
-    } catch (error) {
-      // Still syncs: an unsigned device can read what is sent to it, but Element may refuse to send.
-      this.lastError = 'device_not_verified'
-      console.warn('[matrix] could not cross-sign this device:', redactMatrixSecrets(error))
-    }
-    return recoveryKey
   }
 
   private listen(client: MatrixClient): void {
