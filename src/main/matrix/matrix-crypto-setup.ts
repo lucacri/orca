@@ -43,37 +43,99 @@ export async function openSealedMatrixCrypto(
   client.emit('crypto.ready')
 }
 
+/** Downloads a user's device and identity keys now. The local copy can lag: a signature made a
+ *  moment ago, or a device first learned from its own message, is not in what a sync brought. */
+export async function refreshMatrixUserKeys(client: MatrixClient, userId: UserId): Promise<void> {
+  const machine = cryptoEngine(client)?.machine
+  if (machine) {
+    await new RustEngine(machine, client).processOutgoingRequests([
+      machine.queryKeysForUsers([userId])
+    ])
+  }
+}
+
+/** Whether this device is signed by its own account, per the server's current copy of its keys. */
+async function matrixDeviceSigned(client: MatrixClient): Promise<boolean> {
+  const machine = cryptoEngine(client)?.machine
+  if (!machine) {
+    return false
+  }
+  await refreshMatrixUserKeys(client, machine.userId)
+  return Boolean(
+    (await machine.getDevice(machine.userId, machine.deviceId))?.isCrossSignedByOwner()
+  )
+}
+
 /** Cross-signs this device, creating the account's identity on first use. Returns the recovery
  *  key only when it made one. Never throws: an unsigned device still syncs. */
 export async function ensureMatrixIdentity(
   client: MatrixClient,
-  savedRecoveryKey: string | undefined
+  account: MatrixAccount,
+  password?: string
 ): Promise<{ verified: boolean; recoveryKey?: string }> {
+  const savedRecoveryKey = account.recoveryKey
   const engine = cryptoEngine(client)
   if (!engine) {
     throw new Error('matrix_crypto_unavailable')
   }
-  const { machine } = engine
-  const signed = async (): Promise<boolean> => {
-    // Our own keys as the server now has them, or a fresh signature is not seen yet.
-    await machine.updateTrackedUsers([machine.userId])
-    await engine.run()
-    return Boolean(
-      (await machine.getDevice(machine.userId, machine.deviceId))?.isCrossSignedByOwner()
-    )
-  }
+  const signed = (): Promise<boolean> => matrixDeviceSigned(client)
   let recoveryKey: string | undefined
   try {
     if (!(await signed())) {
       if (savedRecoveryKey) {
         await client.crypto.confirmIdentityWithRecoveryKey(savedRecoveryKey)
       } else {
-        recoveryKey = await client.crypto.createIdentity()
+        recoveryKey = await createIdentity(client, account.userId, password)
       }
     }
     return { verified: await signed(), recoveryKey }
   } catch (error) {
     console.warn('[matrix] could not cross-sign this device:', redactMatrixSecrets(error))
     return { verified: false, recoveryKey }
+  }
+}
+
+const SIGNING_KEYS_UPLOAD = '/_matrix/client/v3/keys/device_signing/upload'
+
+// The server asks for the password again before it replaces an identity that an earlier link left
+// on the account. The SDK's createIdentity() cannot answer that, so its one upload is retried here.
+async function createIdentity(
+  client: MatrixClient,
+  userId: string,
+  password: string | undefined
+): Promise<string> {
+  const plain = client.doRequest
+  client.doRequest = async (method, endpoint, qs, body, ...rest) => {
+    if (endpoint !== SIGNING_KEYS_UPLOAD || !password) {
+      return plain.call(client, method, endpoint, qs, body, ...rest)
+    }
+    let session: unknown
+    const upload = (payload: unknown): Promise<unknown> =>
+      plain.call(client, method, endpoint, qs, payload, undefined, false, undefined, false, {
+        // The SDK drops the body of a 401, which is where the server names the session to answer.
+        errorHandler: (_response, refused: { session?: unknown } | null) => {
+          session = refused?.session
+          return undefined
+        }
+      })
+    try {
+      return await upload(body)
+    } catch (error) {
+      if (typeof session !== 'string') {
+        throw error
+      }
+      const auth = {
+        type: 'm.login.password',
+        identifier: { type: 'm.id.user', user: userId },
+        password,
+        session
+      }
+      return upload({ ...body, auth })
+    }
+  }
+  try {
+    return await client.crypto.createIdentity()
+  } finally {
+    client.doRequest = plain
   }
 }
