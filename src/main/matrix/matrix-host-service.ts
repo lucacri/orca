@@ -177,7 +177,7 @@ export class MatrixHostService {
     }
     const entry: Live = { account, client, state: 'connecting' }
     this.live.set(account.accountId, entry)
-    if (!(await this.startClient(entry))) {
+    if (!(await this.startClient(entry, input.password))) {
       await this.disconnect(account.accountId)
       throw new MatrixConnectError('connect_failed')
     }
@@ -281,10 +281,10 @@ export class MatrixHostService {
     return this.startClient(entry)
   }
 
-  private async startClient(entry: Live): Promise<boolean> {
+  private async startClient(entry: Live, password?: string): Promise<boolean> {
     const { accountId } = entry.account
     try {
-      const recoveryKey = await entry.client.start()
+      const recoveryKey = await entry.client.start(password)
       if (this.live.get(accountId) !== entry) {
         entry.client.stop()
         return false
