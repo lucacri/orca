@@ -13,6 +13,7 @@ import {
 import {
   cryptoEngine,
   ensureMatrixIdentity,
+  refreshMatrixUserKeys,
   MATRIX_STORE_SQLITE as STORE_SQLITE,
   openSealedMatrixCrypto
 } from './matrix-crypto-setup'
@@ -22,7 +23,9 @@ import type { MatrixAccount } from './matrix-credential-store'
 import type { MatrixInboundMessage } from './matrix-router'
 
 // const enums of the crypto module, which isolatedModules cannot import by name.
-const [SHIELD_NONE, SHIELD_CODE_UNKNOWN_DEVICE] = [2, 1]
+const SHIELD_NONE = 2
+// ShieldStateCode.UnknownDevice and .UnsignedDevice
+const STALE_KEY_CODES = [1, 2]
 
 type RawEvent = {
   event_id?: string
@@ -54,6 +57,7 @@ export class MatrixAccountClient {
   // One event at a time, so two quick messages reach the bot in the order they were sent.
   private queue: Promise<void> = Promise.resolve()
   deviceVerified = false
+  private readonly keysAskedAt = new Map<string, number>()
   lastError: string | undefined
 
   constructor(
@@ -64,7 +68,8 @@ export class MatrixAccountClient {
 
   /** Opens the crypto store, makes sure the device is cross-signed, and starts syncing.
    *  Returns a recovery key when a new cryptographic identity was created. */
-  async start(): Promise<string | undefined> {
+  /** `password`: only at first link, to replace an identity an earlier link left on the account. */
+  async start(password?: string): Promise<string | undefined> {
     quietSdkLogs()
     secrets.add(this.account.accessToken)
     secrets.add(this.account.cryptoPassphrase)
@@ -83,7 +88,7 @@ export class MatrixAccountClient {
     }
     const path = await store.getMachineStoragePath(who.device_id)
     await openSealedMatrixCrypto(client, this.account, path)
-    const identity = await ensureMatrixIdentity(client, this.account.recoveryKey)
+    const identity = await ensureMatrixIdentity(client, this.account, password)
     this.deviceVerified = identity.verified
     this.lastError = identity.verified ? this.lastError : 'device_not_verified'
     const recoveryKey = identity.recoveryKey
@@ -222,12 +227,14 @@ export class MatrixAccountClient {
       }
     }
     let result: Awaited<ReturnType<typeof decrypt>>
+    const now = Date.now()
     try {
       result = await decrypt()
-      if (!result.verified && result.code === SHIELD_CODE_UNKNOWN_DEVICE) {
-        // The sender's device list may not be fetched yet: fetch it and look once more.
-        await machine.updateTrackedUsers([new UserId(event.sender)])
-        await cryptoEngine(client)?.run()
+      const asked = this.keysAskedAt.get(event.sender) ?? 0
+      if (!result.verified && STALE_KEY_CODES.includes(result.code ?? -1) && asked < now - 60_000) {
+        // Our copy of the sender's keys may be stale: download them (at most once a minute) and look again.
+        this.keysAskedAt.set(event.sender, now)
+        await refreshMatrixUserKeys(client, new UserId(event.sender))
         result = await decrypt()
       }
     } catch {
