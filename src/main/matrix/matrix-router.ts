@@ -4,11 +4,10 @@ import type { ConnectorContextItem } from '../../shared/connectors/connector-clo
 import {
   LocalConnectorAdmission,
   localConnectorContextItem,
-  localSenderRole,
   NOTICE_COOLDOWN_MS,
-  type ChatBot,
-  type SenderRole
+  type ChatBot
 } from '../local-connectors/admission'
+import { localSenderRole, type SenderRole } from '../local-connectors/sender-role'
 import { stripMatrixMention, stripReplyFallback } from './matrix-addressing'
 import type { MatrixAccount } from './matrix-credential-store'
 
