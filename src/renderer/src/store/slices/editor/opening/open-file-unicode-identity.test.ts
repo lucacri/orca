@@ -16,6 +16,7 @@ import {
   drawTabsFromMain,
   type TabsDrawnFromMain
 } from '../../tabs/tabs-drawn-from-main.test-fixture'
+import { addTwoPanesBeside } from '../../tabs/three-pane-layout.test-fixture'
 import { makeWorktree } from '../../worktrees/worktree.test-fixture'
 import type { OpenFileOptions } from '../types/editor-files-slice'
 
@@ -281,6 +282,8 @@ describe('opening Unicode-equivalent and case-variant local Mac filenames', () =
     const [decomposed, composed] = await writeAliasPair(decomposedName, composedName)
     await open(decomposed, { preview: true })
     await drawn!.settle()
+    // Why: beside a lone pane nothing is replaced, so the first spelling's tab would stay and be reused.
+    addTwoPanesBeside(store, worktreeId, store.getState().getActiveTab(worktreeId)!.groupId)
     const release = delayNextIdentity()
     const preview = open(composed, { preview: true })
     const permanent = open(composed, { preview: false })
