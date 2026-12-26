@@ -132,7 +132,7 @@ export function createOpenConflictReview(
       noteUserFilePick(conflictFileId)
       const conflictTabId = intent.finish(() =>
         openWorkspaceEditorItem(
-          get(),
+          get,
           conflictFileId,
           placementId,
           entry.path,
@@ -207,7 +207,7 @@ export function createOpenConflictReview(
       })
       intent.finish(() =>
         openWorkspaceEditorItem(
-          get(),
+          get,
           id,
           placementId,
           'Conflict Review',

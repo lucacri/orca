@@ -60,7 +60,7 @@ export function createMarkdownPreviewActions(
           )
         },
         'Failed to create untitled markdown file.',
-        options?.isCurrentRequest
+        options
       )
       if (created) {
         get().recordFeatureInteraction('markdown-file-created')
@@ -214,13 +214,17 @@ export function createMarkdownPreviewActions(
       }
       intent.finish(() =>
         openWorkspaceEditorItem(
-          get(),
+          get,
           id,
           placementWorkspaceId,
           `${previewRelativePath} (preview)`,
           'editor',
           false,
-          targetGroupId
+          targetGroupId,
+          'focus',
+          undefined,
+          // Why: a link's chosen group (beside its source) is placement intent, never redirected.
+          placement?.kind === 'group' || placement?.kind === 'split'
         )
       )
       if (linkIntent && targetGroupId) {
