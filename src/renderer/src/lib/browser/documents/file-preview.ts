@@ -221,6 +221,8 @@ export function openFileInBrowserTab(
     placementFixed?: boolean
     clientLocal?: boolean
     hash?: string
+    /** false opens the preview without selecting it; defaults to true. */
+    activate?: boolean
     linkContext?: BrowserLinkOpenContext
     onLinkOutcome?: (outcome: BrowserOpenOutcome) => void
   }
@@ -257,12 +259,20 @@ export function openFileInBrowserTab(
     }).then((outcome) => params.onLinkOutcome?.(outcome))
     return plan
   }
+  const activate = params.activate ?? true
   if (plan.status === 'doc-preview') {
-    openDocPreviewTab(
-      state,
-      { ...params, activate: true },
-      { targetGroupId: params.targetGroupId, placementFixed: params.placementFixed }
-    )
+    const { worktreeId, filePath } = params
+    // Reusing the document's tab selects it, so an unselected open leaves one already open alone.
+    if (
+      activate ||
+      !findWorkspaceShowingDoc(state, { kind: 'workspace-doc', worktreeId, filePath })
+    ) {
+      openDocPreviewTab(
+        state,
+        { ...params, activate },
+        { targetGroupId: params.targetGroupId, placementFixed: params.placementFixed }
+      )
+    }
     return plan
   }
 
@@ -271,7 +281,7 @@ export function openFileInBrowserTab(
     title: plan.title,
     ...(params.targetGroupId ? { targetGroupId: params.targetGroupId } : {}),
     placementFixed: params.placementFixed,
-    activate: true,
+    activate,
     // Why null: this plan is only a desktop file: URL; a remote placement host could not read it.
     browserRuntimeEnvironmentId: null
   })
