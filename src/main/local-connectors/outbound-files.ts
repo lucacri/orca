@@ -138,7 +138,7 @@ function refusalFor(
 
 /** Validates one local file against the connector's size limits and sniffs image headers. */
 export async function prepareLocalOutboundFile(
-  source: LocalConnectorSource,
+  source: FileConnectorSource,
   file: { path: string; name: string }
 ): Promise<
   | { ok: true; item: OutboundFileItem }
