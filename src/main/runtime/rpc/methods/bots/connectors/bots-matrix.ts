@@ -4,6 +4,8 @@ import {
   type ConnectorMatrixState
 } from '../../../../../../shared/connector-bot-matrix-contract'
 import { BotMatrixSetup } from '../../../../../../shared/rpc-contract/bots-matrix-params'
+import { botShareLocalConnectorAnswer } from '../../../../../bots/team-share/bot-share-connector-views'
+import { botShareScopeOf } from '../../../../../bots/team-share/bot-share-chats'
 import { createLocalConnectorRpc } from '../../../../../connector-cloud/local-connector-host-rpc'
 import { matrixHostSlot, type MatrixHostService } from '../../../../../matrix/matrix-host-install'
 import { matrixConnectorOn } from '../../../../../matrix/matrix-switch'
@@ -15,6 +17,8 @@ const matrixRpc = createLocalConnectorRpc<RpcContext, MatrixHostService, never>(
   isEnabled: matrixConnectorOn,
   getHost: () => matrixHostSlot.host,
   getLifecycle: () => matrixHostSlot.lifecycle,
+  isTeammate: (ctx) => botShareScopeOf(ctx) !== null,
+  teammateAnswer: botShareLocalConnectorAnswer,
   // An unreadable accounts file is never overwritten from here: its devices would be orphaned.
   overwriteCredentials: () => Promise.reject(new Error('credentials_unreadable'))
 })

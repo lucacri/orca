@@ -100,6 +100,7 @@ const CONNECTOR_LINKS: Record<
   },
   lark: { param: 'appId', idsOf: (bot) => botLarkApps(bot).map((app) => app.appId) },
   github: null,
+  matrix: null,
   imessage: null
 }
 
