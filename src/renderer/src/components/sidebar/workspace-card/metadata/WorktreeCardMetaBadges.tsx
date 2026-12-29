@@ -13,7 +13,7 @@ import type {
 } from './worktree-card-meta-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { orderWorkspaceReferences, WorktreeReferenceStack } from '../review/WorktreeReferenceStack'
-import { workspaceReferenceReview } from '../review/workspace-reference-details'
+import { workspaceReferenceReview } from '@/lib/workspace/references/workspace-reference-details'
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
 
