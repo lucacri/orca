@@ -24,6 +24,7 @@ import type {
   ConnectorLinearMembersResponse,
   ConnectorLinearState
 } from '#shared/connector-bot-linear-contract'
+import type { ConnectorMatrixState } from '#shared/connector-bot-matrix-contract'
 import type {
   BotSlackResult,
   ConnectorBotSlackHandOffResponse,
@@ -129,6 +130,7 @@ export type ConnectorRpcResults = {
   'bots.linear.setDefaultBot': BotSlackResult<undefined>
   'bots.linear.state': BotSlackResult<ConnectorLinearState>
   'bots.linear.unlink': BotSlackResult<undefined>
+  'bots.matrix.setup': BotSlackResult<ConnectorMatrixState>
   'bots.links.list': BotSlackResult<ConnectorLinksResponse>
   'bots.links.unlink': BotSlackResult<undefined>
   'bots.slack.adoptApp': BotSlackResult<undefined>
@@ -166,7 +168,7 @@ export type ConnectorRpcResults = {
   'connector.leaveThread': { ok: true; already?: true }
   'connector.postOwner': {
     status: 'queued'
-    source: 'lark' | 'telegram' | 'imessage'
+    source: 'lark' | 'telegram' | 'imessage' | 'matrix'
     place: string
   }
   'connector.react': { ok: true }

@@ -275,11 +275,11 @@ export function installConnectorHost({
       userDataPath,
       getBots: () => store.getBots(),
       seam: async () => {
-        await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
-        return runtime.getExternalConversationSeam()
+        await runtime.parts.chatHost.ensureStructuredAgentSessionHost().catch(() => undefined)
+        return runtime.parts.bots.getExternalConversationSeam()
       },
       host: () => runtimeConversationHost(runtime),
-      onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] })
+      onStateChanged: () => runtime.parts.bots.notifyBotsChanged({ kinds: ['settings'] })
     },
     onInstance: (service) => {
       matrixHostSlot.host = service

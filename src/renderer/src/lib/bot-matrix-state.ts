@@ -30,7 +30,7 @@ const matrix = createConnectorHostState<BotMatrixView>({
   loading: { status: 'loading' },
   ask: async (hostId) => {
     try {
-      const result = await connectorHostCall<ConnectorMatrixState>(hostId, 'bots.matrix.setup', {
+      const result = await connectorHostCall(hostId, 'bots.matrix.setup', {
         action: 'state'
       })
       return result.ok
@@ -58,7 +58,7 @@ export async function runBotMatrix(
 ): Promise<string | null> {
   try {
     // Login, key upload and the first sync can take a while on a slow homeserver.
-    const result = await connectorHostCall<ConnectorMatrixState>(
+    const result = await connectorHostCall(
       hostId,
       'bots.matrix.setup',
       action,
