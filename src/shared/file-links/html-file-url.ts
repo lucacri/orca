@@ -46,3 +46,7 @@ export function htmlFilePathFromUrl(input: string): string | null {
   const parsed = parseLocalFileUrl(input)
   return parsed && !parsed.hash && /\.html?$/i.test(parsed.filePath) ? parsed.filePath : null
 }
+
+export function isHtmlFilePath(filePath: string): boolean {
+  return /\.html?$/i.test(filePath)
+}
