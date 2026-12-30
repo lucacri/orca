@@ -68,9 +68,9 @@ export function useSidebarWorkspaceDeleteKeyboard({
   return { handleDeleteKeyDown, handleContainerKeyUp, resetDeleteGesture }
 }
 
-/** Batches keep their dialog; a single row deletes on a second press while its prompt shows. */
+/** Batches and threads keep their dialog; a single row deletes on a second press while its prompt shows. */
 export function requestSidebarWorkspaceDelete(intent: WorktreeContextMenuDeleteIntent): void {
-  if (intent.kind === 'batch') {
+  if (intent.kind === 'batch' || intent.kind === 'threads') {
     runWorktreeContextMenuDeleteIntent(intent)
     return
   }
