@@ -5,6 +5,8 @@ import {
   GITLAB_ISSUE_SEARCH_UPDATE_REQUIRED_MESSAGE,
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY,
   GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE,
+  GITLAB_MR_APPROVAL_RUNTIME_CAPABILITY,
+  GITLAB_MR_APPROVAL_UPDATE_REQUIRED_MESSAGE,
   GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY,
   GITLAB_READY_FOR_REVIEW_UPDATE_REQUIRED_MESSAGE
 } from '../../../../shared/source-control/runtime/source-control-runtime-capabilities'
@@ -133,7 +135,26 @@ export function createRuntimeGitLabApi(transport: RuntimeGitLabTransport): GitLa
           )
         }
       }
-      return route(GITLAB_WEB_RPC_METHODS.updateMR, args)
+      if (!args.updates.approval) {
+        return route(GITLAB_WEB_RPC_METHODS.updateMR, args)
+      }
+      try {
+        // An older runtime drops `approval` and still reports success.
+        return await transport.call(GITLAB_WEB_RPC_METHODS.updateMR, mapRepoPathArg(args), {
+          requiredCapability: GITLAB_MR_APPROVAL_RUNTIME_CAPABILITY
+        })
+      } catch (error) {
+        if (!(error instanceof RuntimeCapabilityMissingError)) {
+          throw error
+        }
+        return {
+          ok: false,
+          error: translate(
+            'codeHost.errors.gitlab.approvalUpdateRequired',
+            GITLAB_MR_APPROVAL_UPDATE_REQUIRED_MESSAGE
+          )
+        }
+      }
     },
     updateMRReviewers: (args) => route(GITLAB_WEB_RPC_METHODS.updateMRReviewers, args),
     addMRComment: (args) => route(GITLAB_WEB_RPC_METHODS.addMRComment, args),

@@ -9,6 +9,7 @@ import type { ProjectRef } from '../projects/project-ref-parser'
 import { encodedProject } from '../projects/project-path-encoding'
 import { stripGitLabDraftTitlePrefix } from './merge-request-draft-title'
 import { withProjectRef } from './merge-request-project-resolution'
+import { setMRApproval } from './merge-request-approval'
 import { tryMarkMRReady } from './merge-request-ready'
 import {
   codeHostFailure,
@@ -26,6 +27,9 @@ export async function updateMR(
   projectRef?: ProjectRef | null,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (updates.approval !== undefined) {
+    return setMRApproval(repoPath, iid, updates, connectionId, projectRef, localGitOptions)
+  }
   return withProjectRef<{ ok: true } | { ok: false; error: string }>(
     repoPath,
     preference,

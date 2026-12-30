@@ -310,6 +310,9 @@ export type GitLabMRUpdate = {
   addLabels?: string[]
   removeLabels?: string[]
   readyForReview?: true
+  approval?: 'approve' | 'unapprove'
+  /** Required with `approve`: the head the reviewer saw. */
+  expectedHeadSha?: string
 }
 
 // Why: GitLab-native MR list filter replacing GitHub's search-DSL; 'all' maps to no state filter.
