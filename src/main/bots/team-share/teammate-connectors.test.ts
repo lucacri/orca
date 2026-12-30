@@ -612,11 +612,15 @@ it('shows a teammate every connector the shared agent has, so a new one can’t 
     expect([field, bots[0]?.[field]]).toEqual([field, expect.anything()])
   }
   // iMessage answers only the owner's own phone number, so it has no teammate view.
-  for (const source of CONNECTOR_SOURCES.filter((entry) => entry !== 'imessage')) {
+  // Why matrix: the fork's connector is kept to the owner's own computer, so a teammate is refused.
+  for (const source of CONNECTOR_SOURCES.filter(
+    (entry) => !['imessage', 'matrix'].includes(entry)
+  )) {
     const method = `bots.${source}.state`
     const params = ['slack', 'teams'].includes(source) ? { botId: LINKED.id } : null
     expect([method, await refusalOf(method, params)]).toEqual([method, null])
   }
+  expect(await refusalOf('bots.matrix.state', { action: 'state' })).toBe('refused')
 })
 
 it('reads the shared agent’s Telegram and Lark links alone, with no key or error words', async () => {
